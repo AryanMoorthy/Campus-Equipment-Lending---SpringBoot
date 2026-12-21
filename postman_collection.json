@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Campus Equipment Lending - Lab 02",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Profile (Media Lab)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/profiles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deskName\": \"Media Lab Lending Desk\",\n  \"email\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Camera and audio equipment\",\n  \"supportedCategories\": [\"media\"]\n}"
+        }
+      }
+    },
+    {
+      "name": "List Profiles",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles"
+      }
+    },
+    {
+      "name": "Get Profile By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/1"
+      }
+    },
+    {
+      "name": "Patch Profile (explicit null preserves fields)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/profiles/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deskName\": \"Media Lab Desk Updated\",\n  \"email\": null,\n  \"equipmentSummary\": null,\n  \"supportedCategories\": null\n}"
+        }
+      }
+    },
+    {
+      "name": "Search Profiles By Tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search?tag=MeDiA"
+      }
+    },
+    {
+      "name": "Create Listing (Camera CAM-014)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/listings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assetName\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with battery and bag\",\n  \"categories\": [\"camera\"],\n  \"ownerId\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Search Listings By Tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search?tag=CaMeRa"
+      }
+    },
+    {
+      "name": "Get Listings By Owner",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/1"
+      }
+    }
+  ]
+}
