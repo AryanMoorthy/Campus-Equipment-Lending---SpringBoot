@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Campus Equipment Lending - Lab 02",
+    "name": "Campus Equipment Lending - Lab 03",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -23,10 +23,10 @@
       }
     },
     {
-      "name": "List Profiles",
+      "name": "List Profiles (Paginated)",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/profiles"
+        "url": "{{baseUrl}}/api/profiles?page=0&size=10"
       }
     },
     {
@@ -37,22 +37,22 @@
       }
     },
     {
-      "name": "Patch Profile (explicit null preserves fields)",
+      "name": "Patch Profile (empty no-op)",
       "request": {
         "method": "PATCH",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "url": "{{baseUrl}}/api/profiles/1",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"deskName\": \"Media Lab Desk Updated\",\n  \"email\": null,\n  \"equipmentSummary\": null,\n  \"supportedCategories\": null\n}"
+          "raw": "{}"
         }
       }
     },
     {
-      "name": "Search Profiles By Tag",
+      "name": "Search Profiles By Tag (Paginated)",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/profiles/search?tag=MeDiA"
+        "url": "{{baseUrl}}/api/profiles/search?tag=MeDiA&page=0&size=10"
       }
     },
     {
@@ -68,17 +68,50 @@
       }
     },
     {
-      "name": "Search Listings By Tag",
+      "name": "List Listings (Paginated)",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/listings/search?tag=CaMeRa"
+        "url": "{{baseUrl}}/api/listings?page=0&size=10"
       }
     },
     {
-      "name": "Get Listings By Owner",
+      "name": "Search Listings By Tag (Paginated)",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/listings/by-owner/1"
+        "url": "{{baseUrl}}/api/listings/search?tag=CaMeRa&page=0&size=10"
+      }
+    },
+    {
+      "name": "Get Listings By Owner (Paginated)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/1?page=0&size=10"
+      }
+    },
+    {
+      "name": "Invalid Profile POST (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/profiles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deskName\": \"A\",\n  \"email\": \"bad-email\",\n  \"equipmentSummary\": \"bad\",\n  \"supportedCategories\": []\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid ID Lookup (400)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/0"
+      }
+    },
+    {
+      "name": "Missing Profile (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/9999"
       }
     }
   ]

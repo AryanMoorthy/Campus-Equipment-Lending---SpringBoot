@@ -1,6 +1,6 @@
-# Campus Equipment Lending (Lab 02)
+# Campus Equipment Lending (Lab 02 & Lab 03)
 
-Spring Boot REST API for managing campus lending desk profiles (`LendingDeskProfile`) and individual equipment units (`EquipmentItem`) backed by a relational database.
+Spring Boot REST API for managing campus lending desk profiles (`LendingDeskProfile`) and individual equipment units (`EquipmentItem`) backed by a relational database, with Bean Validation, database pagination, and centralized error handling.
 
 ## Tech Stack
 - Java 21
@@ -21,39 +21,30 @@ Spring Boot REST API for managing campus lending desk profiles (`LendingDeskProf
    - H2 Console: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:file:./data/campus-equipment-lending`, username: `sa`, password: empty).
    - Data persists across application restarts in `./data/`.
 
-## DTO Decisions & PATCH Semantics
-- Separate `CreateRequest`, `ReplaceRequest`, `PatchRequest`, and `Response` DTOs are defined in `edu.sst.campusequipmentlending.dto`.
-- Entities (`LendingDeskProfile`, `EquipmentItem`) remain in the persistence and service layers.
-- **PUT** (`/api/profiles/{id}`, `/api/listings/{id}`) requires the full editable state and replaces all mutable fields.
-- **PATCH** (`/api/profiles/{id}`, `/api/listings/{id}`) applies partial updates:
-  - **Explicit `null` handling:** Any field omitted or explicitly set to `null` in a `PatchRequest` is **ignored**, preserving the existing persisted value.
-  - Non-null fields are validated (e.g., non-blank strings, non-empty category lists, valid email, existing `ownerId`) and updated.
-  - Generated `id` values are always preserved.
+## Validation Rules (Lab 03)
+- `deskName` / `assetName`: Required, non-blank, 2–100 characters after trimming.
+- `email`: Required, valid email format, at most 254 characters, unique across profiles.
+- `equipmentSummary` / `description`: Required, non-blank, 5–1000 characters after trimming.
+- `supportedCategories` / `categories`: Array required on `POST`/`PUT`, 0–10 tags, each non-blank and 1–40 characters after trimming.
+- `ownerId`: Required on listing `POST`/`PUT`, positive integer.
+- **PATCH semantics**: Omitted fields remain unchanged; an empty `{}` body is a valid no-op; `[]` clears tags; supplied non-null fields are validated and trimmed.
+- Path variables (`id`, `ownerId`) must be positive integers; `page` >= 0 (default `0`), `size` 1–100 (default `10`); search `tag` is required, non-blank, 1–40 characters.
 
-## Endpoints
+## Pagination (Lab 03)
+All five collection endpoints return `LendingDeskProfilePageResponse` or `EquipmentItemPageResponse` with:
+`content`, `page`, `size`, `totalElements`, `totalPages`, `first`, `last`.
+- `GET /api/profiles?page=0&size=10`
+- `GET /api/profiles/search?tag={tag}&page=0&size=10`
+- `GET /api/listings?page=0&size=10`
+- `GET /api/listings/search?tag={tag}&page=0&size=10`
+- `GET /api/listings/by-owner/{ownerId}?page=0&size=10`
 
-### LendingDeskProfile (`/api/profiles`)
-- `POST /api/profiles` — Create a profile (`201 Created`, `400 Bad Request` on invalid input, `409 Conflict` on duplicate email)
-- `GET /api/profiles` — List all profiles (`200 OK`)
-- `GET /api/profiles/{id}` — Get profile by ID (`200 OK`, `404 Not Found`)
-- `PUT /api/profiles/{id}` — Replace profile (`200 OK`, `400`, `404`, `409`)
-- `PATCH /api/profiles/{id}` — Partially update profile (`200 OK`, `400`, `404`, `409`)
-- `GET /api/profiles/search?tag={tag}` — Case-insensitive tag search (`200 OK`, returns `[]` if no matches)
+## Centralized Error Handling (Lab 03)
+`GlobalExceptionHandler` (`@RestControllerAdvice`) returns `ErrorResponse` (`status`, `message`, `path`, `errors`):
+- `400 Bad Request`: `MethodArgumentNotValidException`, `ConstraintViolationException`, `InvalidRequestException`, malformed JSON, wrong parameter types, missing required parameters.
+- `404 Not Found`: `LendingDeskProfileNotFoundException`, `EquipmentItemNotFoundException`.
+- `409 Conflict`: `DuplicateLendingDeskProfileEmailException`.
+- `500 Internal Server Error`: `catchAll` returning `"Internal server error"` with `{}` errors.
 
-### EquipmentItem (`/api/listings`)
-- `POST /api/listings` — Create a listing (`201 Created`, `400 Bad Request`, `404 Not Found` if `ownerId` does not exist)
-- `GET /api/listings` — List all listings (`200 OK`)
-- `GET /api/listings/{id}` — Get listing by ID (`200 OK`, `404 Not Found`)
-- `PUT /api/listings/{id}` — Replace listing (`200 OK`, `400`, `404`)
-- `PATCH /api/listings/{id}` — Partially update listing (`200 OK`, `400`, `404`)
-- `GET /api/listings/search?tag={tag}` — Case-insensitive tag search (`200 OK`, returns `[]` if no matches)
-- `GET /api/listings/by-owner/{ownerId}` — List all equipment items owned by a profile (`200 OK`, `404 Not Found` if owner does not exist)
-
-## Verification
-- Integration tests in `CampusEquipmentLendingApplicationTests` cover:
-  - Sample walkthrough (Media Lab Lending Desk + Camera CAM-014)
-  - Mixed-case tag search (`MeDiA`, `CaMeRa`) and empty search results (`[]`)
-  - Owner-based listing lookup (existing owner `200`, unknown owner `404`)
-  - `PUT` full replacement and `PATCH` partial update with explicit `null` preservation
-  - Error status codes: `400` invalid input, `404` missing record/owner, `409` duplicate email
-- A Postman collection is included in `postman_collection.json`.
+## Postman Collection
+See [postman_collection.json](./postman_collection.json) for sample requests covering CRUD, pagination, search, and error cases.
